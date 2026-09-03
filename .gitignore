@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+artifacts/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+work/
+outputs/
+
+# Local credentials are never source-controlled. Sites hosting metadata is safe
+# to commit because it contains identifiers, not credentials; tokens must never
+# be written into it.
+.openai/*
+!.openai/hosting.json

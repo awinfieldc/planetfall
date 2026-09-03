@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PLANETFALL">
+  <rect width="64" height="64" rx="14" fill="#090d12"/>
+  <circle cx="31" cy="31" r="17" fill="#d98b3a"/>
+  <path d="M14 42c11 3 26 5 39-1" fill="none" stroke="#61d5cc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 48c10 4 22 5 31 1" fill="none" stroke="#f6c177" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <circle cx="38" cy="24" r="3" fill="#f6c177"/>
+</svg>

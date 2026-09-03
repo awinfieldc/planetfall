@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d12" />
+    <meta name="description" content="PLANETFALL — a retro-futurist planetary exploration mission." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>PLANETFALL // Mission Control</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Playable PLANETFALL game canvas"></canvas>
+      <div id="scene-wash" aria-hidden="true"></div>
+
+      <section id="title-screen" class="screen screen--visible" aria-labelledby="title-heading">
+        <div class="title-layout">
+          <div class="title-copy">
+            <p class="eyebrow">SUTTON DEEP SPACE SURVEY // PF-01</p>
+            <h1 id="title-heading">PLANETFALL</h1>
+            <p class="title-tagline">Find what survived the first dawn.</p>
+            <p class="title-premise">A compact planetary recovery mission in the last warm light of a dead world.</p>
+            <div class="title-actions">
+              <button id="begin-mission" class="button button--primary" type="button">Begin mission <span>↗</span></button>
+              <button id="open-controls" class="button button--ghost" type="button">Controls</button>
+              <button id="open-settings" class="button button--ghost" type="button">Settings</button>
+            </div>
+          </div>
+          <aside class="mission-card" aria-label="Current mission configuration">
+            <div class="mission-card__top"><span>MISSION READY</span><span class="led led--green"></span></div>
+            <div class="mission-card__planet"><span class="planet-mark"></span><div><span class="label">Destination</span><strong>PX-09 / CINDER</strong></div></div>
+            <div class="mission-card__row"><span>Archive target</span><strong>05 RELICS</strong></div>
+            <div class="mission-card__row"><span>Mission seed</span><strong id="title-seed">PF-004219</strong></div>
+            <div class="mission-card__row"><span>Best time</span><strong id="title-best-time">—:——</strong></div>
+            <div class="mission-card__footer">LOCAL FLIGHT RECORDER ONLINE</div>
+          </aside>
+        </div>
+        <div class="title-footer"><span>© 2026 PLANETFALL FLIGHT SYSTEMS</span><span>WEBGL / LOCAL MISSION</span></div>
+      </section>
+
+      <section id="briefing-panel" class="modal-panel" hidden aria-labelledby="briefing-title">
+        <p class="eyebrow">FLIGHT BRIEF // 01</p>
+        <h2 id="briefing-title">Drop into the quiet side.</h2>
+        <p>Follow the amber beacon through the atmosphere. Land gently, send the rover out, and recover five signals before the storm line closes.</p>
+        <div class="briefing-grid"><span>PRIMARY</span><strong>RECOVER 05 ANCIENT ARTIFACTS</strong><span>EXFIL</span><strong>RETURN TO SHIP // ESCAPE PX-09</strong></div>
+        <div class="modal-actions"><button id="briefing-start" class="button button--primary" type="button">Start descent <span>↗</span></button><button id="briefing-back" class="button button--ghost" type="button">Back</button></div>
+      </section>
+
+      <section id="hud" aria-live="polite" hidden>
+        <div class="hud-topline"><span class="hud-kicker">PF-01 // CINDER SURVEY</span><span id="mission-state-label">ORBITAL FLIGHT</span></div>
+        <div class="objective-rail"><span class="objective-index">01</span><div><span class="hud-label">CURRENT OBJECTIVE</span><strong id="objective-value">Reach the landing beacon</strong></div><span class="objective-arrow">↗</span></div>
+        <div class="hud-cluster">
+          <div class="hud-readout hud-readout--artifacts"><span class="hud-label">ARCHIVE</span><strong><span id="artifact-count">0</span><i>/</i><span id="artifact-total">5</span></strong><div id="artifact-pips" class="artifact-pips" aria-label="Artifact progress"></div></div>
+          <div class="hud-readout"><span class="hud-label">HULL INTEGRITY</span><div class="hull-bar"><span id="hull-fill"></span></div><strong id="hull-value">100%</strong></div>
+          <div class="hud-readout hud-readout--scanner"><span class="hud-label">SCANNER</span><strong id="scanner-value">READY <kbd>Q</kbd></strong><div class="scanner-bar"><span id="scanner-fill"></span></div></div>
+          <div class="hud-readout hud-readout--storm"><span class="hud-label">STORM LINE</span><strong id="storm-value">CALM</strong><span id="storm-meter" class="storm-meter"><i></i></span></div>
+        </div>
+        <div id="interaction-prompt" class="interaction-prompt"><kbd>E</kbd><span id="interaction-value">Pilot toward the beacon</span></div>
+        <div class="hud-bottomline"><span>SEED <strong id="hud-seed">PF-004219</strong></span><span>TIME <strong id="timer-value">00:00</strong></span><span><kbd>ESC</kbd> PAUSE</span></div>
+      </section>
+
+      <section id="pause-menu" class="modal-panel modal-panel--small" hidden aria-labelledby="pause-title">
+        <p class="eyebrow">FLIGHT RECORDER // PAUSED</p><h2 id="pause-title">Hold position.</h2><p id="pause-objective">The mission clock is stopped.</p>
+        <div class="pause-actions"><button id="resume-mission" class="button button--primary" type="button">Resume</button><button id="pause-controls" class="button button--ghost" type="button">Controls</button><button id="pause-settings" class="button button--ghost" type="button">Settings</button><button id="restart-mission" class="button button--danger" type="button">Restart mission</button><button id="return-title" class="button button--ghost" type="button">Return to title</button></div>
+      </section>
+
+      <section id="failure-screen" class="modal-panel modal-panel--small" hidden aria-labelledby="failure-title"><p class="eyebrow eyebrow--danger">SIGNAL LOST // HULL CRITICAL</p><h2 id="failure-title">The storm won this pass.</h2><p id="failure-copy">Exposure exceeded safe limits. The flight recorder kept the last beacon trace.</p><div class="modal-actions"><button id="retry-mission" class="button button--primary" type="button">Retry mission <span>↗</span></button><button id="failure-title-button" class="button button--ghost" type="button">Return to title</button></div></section>
+
+      <section id="victory-screen" class="modal-panel modal-panel--victory" hidden aria-labelledby="victory-title"><p class="eyebrow eyebrow--success">ARCHIVE SECURED // FLIGHT COMPLETE</p><h2 id="victory-title">You made it out.</h2><p class="victory-lede">Five signals. One clean burn. The quiet side of Cinder will remember you.</p><div class="results-grid"><div><span>COMPLETION</span><strong id="result-time">00:00</strong></div><div><span>HULL LEFT</span><strong id="result-hull">100%</strong></div><div><span>ARTIFACTS</span><strong id="result-artifacts">05 / 05</strong></div><div><span>BEST LOCAL TIME</span><strong id="result-best-time">—:——</strong></div></div><div class="result-seed">SEED <strong id="result-seed">PF-004219</strong></div><div class="modal-actions"><button id="play-again" class="button button--primary" type="button">Play again <span>↗</span></button><button id="victory-title-button" class="button button--ghost" type="button">Return to title</button></div></section>
+
+      <section id="controls-modal" class="modal-panel modal-panel--controls" hidden aria-labelledby="controls-title"><div class="modal-heading"><div><p class="eyebrow">MISSION CONTROL</p><h2 id="controls-title">Control map</h2></div><button id="close-controls" class="icon-button" type="button" aria-label="Close controls">×</button></div><div class="control-columns"><div><span class="control-group-label">SHIP / FLIGHT</span><div class="control-row"><kbd>W</kbd><span>Thrust</span></div><div class="control-row"><kbd>S</kbd><span>Brake / reverse</span></div><div class="control-row"><kbd>A</kbd><kbd>D</kbd><span>Steer</span></div><div class="control-row"><kbd>SHIFT</kbd><span>Boost</span></div><div class="control-row"><kbd>SPACE</kbd><span>Landing assist</span></div><div class="control-row"><kbd>E</kbd><span>Land / interact</span></div></div><div><span class="control-group-label">ROVER / SURFACE</span><div class="control-row"><kbd>W</kbd><kbd>S</kbd><span>Drive / reverse</span></div><div class="control-row"><kbd>A</kbd><kbd>D</kbd><span>Steer</span></div><div class="control-row"><kbd>SHIFT</kbd><span>Rover boost</span></div><div class="control-row"><kbd>Q</kbd><span>Directional scan</span></div><div class="control-row"><kbd>E</kbd><span>Collect / board</span></div><div class="control-row"><kbd>ESC</kbd><span>Pause / resume</span></div></div></div><p class="controls-note">Mouse biases the flight camera. On touch screens, use the flight stick and action buttons. <kbd>M</kbd> mutes audio.</p></section>
+
+      <section id="settings-modal" class="modal-panel modal-panel--settings" hidden aria-labelledby="settings-title"><div class="modal-heading"><div><p class="eyebrow">MISSION CONTROL</p><h2 id="settings-title">Flight settings</h2></div><button id="close-settings" class="icon-button" type="button" aria-label="Close settings">×</button></div><label class="setting-row"><span>Mouse sensitivity <output id="sensitivity-value">1.0×</output></span><input id="sensitivity-slider" type="range" min="0.5" max="1.8" step="0.1" /></label><label class="setting-row"><span>Master volume <output id="volume-value">70%</output></span><input id="volume-slider" type="range" min="0" max="1" step="0.05" /></label><label class="setting-row setting-row--toggle"><span>Reduced motion</span><input id="reduced-motion-toggle" type="checkbox" /></label><label class="setting-row setting-row--toggle"><span>Performance renderer</span><input id="performance-toggle" type="checkbox" /></label><p class="controls-note">Settings are stored locally on this device.</p></section>
+
+      <div id="event-toast" class="event-toast" aria-live="assertive"></div>
+      <div id="damage-vignette" aria-hidden="true"></div>
+      <div id="touch-controls" hidden aria-hidden="true"><div id="touch-stick"><div id="touch-knob"></div></div><div class="touch-actions"><button id="scan-button" type="button">Scan</button><button id="interact-button" type="button">Use</button><button id="dash-button" type="button">Boost</button></div></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
