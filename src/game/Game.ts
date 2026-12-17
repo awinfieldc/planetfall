@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { InputController } from '../core/InputController';
 import { Loop } from '../core/Loop';
+import { FrameBudget } from '../core/FrameBudget';
 import { createRenderer, resizeRenderer } from '../core/Renderer';
 import { Artifact } from '../entities/Artifact';
 import { Planet } from '../entities/Planet';
@@ -67,6 +68,8 @@ export class Game {
   private debugUiHidden = true;
   private readonly uiCleanups: Array<() => void> = [];
   private readonly loop: Loop;
+  private readonly frameBudget = new FrameBudget();
+  private lastRenderMs: number | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.settings = loadSettings();
@@ -718,6 +721,8 @@ export class Game {
   }
 
   private setQuality(mode: QualityMode): void {
+    this.frameBudget.reset(true);
+    this.lastRenderMs = null;
     this.quality = mode;
     this.settings.quality = mode;
     this.renderer.shadowMap.enabled = mode === 'high';
@@ -786,6 +791,8 @@ export class Game {
 
   private readonly onVisibilityChange = () => {
     this.pageHidden = document.hidden;
+    this.lastRenderMs = null;
+    this.frameBudget.reset();
     if (this.pageHidden && this.machine.state !== 'paused' && this.canRestartFromState()) this.togglePause();
   };
 
@@ -843,7 +850,17 @@ export class Game {
   }
 
   private render(): void {
-    resizeRenderer(this.renderer, this.camera, this.quality === 'high' ? 1.75 : 1.1);
+    if (this.pageHidden) return;
+    const now = performance.now();
+    if (this.pausedForScreenshot || this.machine.state === 'paused') {
+      this.lastRenderMs = null;
+      this.frameBudget.reset(this.pausedForScreenshot);
+    } else {
+      if (this.lastRenderMs !== null) this.frameBudget.sample(now - this.lastRenderMs);
+      this.lastRenderMs = now;
+    }
+    const cap = this.quality === 'high' ? 1.75 : 1.1;
+    resizeRenderer(this.renderer, this.camera, Math.min(window.devicePixelRatio || 1, cap) * this.frameBudget.scale);
     this.renderer.render(this.scene, this.camera);
   }
 }
